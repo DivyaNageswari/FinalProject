@@ -1,0 +1,13 @@
+const express = require('express');
+const router=express.Router();
+const authController=require('../Controller/authController');
+const {userRegister,userLogin}=authController;
+const userController=require('../Controller/userController');
+const {viewBuses,viewStops,feeDetails,viewBus}=userController;
+router.post('/register',userRegister);
+router.post('/login',userLogin);
+router.get('/viewAllBuses',viewBuses);
+router.get('/viewStops',viewStops);
+router.get('/viewBus/:id',viewBus);
+router.get('/feeDetails/:id',feeDetails);
+module.exports = router;

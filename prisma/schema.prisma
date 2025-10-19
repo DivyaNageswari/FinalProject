@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+//
+// ------------------- Student -------------------
+//
+model Student {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  registerno  String   @unique
+  course      String
+  fathername  String
+  routename     String
+  phone       Int
+  fee         Int
+
+  // Foreign Keys
+  busId   String   @db.ObjectId
+  bus     Bus      @relation(fields: [busId], references: [id])
+
+  stopId  String   @db.ObjectId
+  stop    Stop     @relation(fields: [stopId], references: [id])
+
+  // Relation: One Student → One User (optional for flexibility)
+  userId  String?  @unique @db.ObjectId
+  user    Users?   @relation(fields: [userId], references: [id])
+}
+
+//
+// ------------------- Route -------------------
+//
+model Route {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  routename String
+
+  // Back Relations
+  buses Bus[]
+  stops Stop[]
+}
+
+//
+// ------------------- Bus -------------------
+//
+model Bus {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  busId String
+  capacity  Int
+  routename String
+  // Foreign Key
+  routeId   String   @db.ObjectId
+  route     Route    @relation(fields: [routeId], references: [id])
+
+  // Back Relation
+  students  Student[]
+}
+
+//
+// ------------------- Stop -------------------
+//
+model Stop {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  stop      String
+  sequence  Int
+
+  // Foreign Key
+  routeId   String   @db.ObjectId
+  route     Route    @relation(fields: [routeId], references: [id])
+
+  // Back Relation
+  students  Student[]
+}
+
+//
+// ------------------- Users (Auth) -------------------
+//
+model Users {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String?
+  registerno  String   @unique
+  role        String   // "admin" or "student"
+  pass        String   // hashed password
+  createdAt   DateTime @default(now())
+
+  // Back Relation (One User → One Student)
+  student     Student?
+}
